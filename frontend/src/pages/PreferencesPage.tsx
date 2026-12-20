@@ -71,6 +71,7 @@ import {
 } from '@/services'
 import { compareCatalogCodes } from '@/utils/catalogOrder'
 import { downloadBlob } from '@/utils/downloadBlob'
+import { downloadSavedBackup } from '@/utils/serverBackupDownload'
 import './PreferencesPage.css'
 
 const VIEW_ALL = '__all__'
@@ -995,11 +996,13 @@ export function PreferencesPage() {
     try {
       const result = await preferencesApi.exportBoard(effectiveTermId)
       setExportFormatOpen(false)
-      pushToast({
-        tone: 'success',
-        title: 'Preferences exported',
-        description: result.message || `Saved to ${result.path}`,
-      })
+      pushToast(
+        await downloadSavedBackup(
+          result,
+          preferencesApi.downloadBackup,
+          'Preferences exported',
+        ),
+      )
     } catch (error) {
       pushToast({
         tone: 'danger',
@@ -1800,9 +1803,10 @@ export function PreferencesPage() {
         }
       >
         <p className="preferences-export-format__body">
-          <strong>JSON</strong> — full board backup under{' '}
-          <code>backup/preferences/</code>. <strong>Excel</strong> — printable
-          snapshot using the filters currently set on this page.
+          <strong>JSON</strong> — full board backup, saved on the server under{' '}
+          <code>backup/preferences/</code> and downloaded to this browser.{' '}
+          <strong>Excel</strong> — printable snapshot using the filters currently
+          set on this page, downloaded to this browser only.
         </p>
         {activeFilterSummary.length > 0 ? (
           <p className="preferences-export-format__summary">

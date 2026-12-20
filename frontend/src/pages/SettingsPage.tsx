@@ -7,6 +7,7 @@ import { useTheme } from '@/context/ThemeProvider'
 import { useToast } from '@/context/ToastProvider'
 import { getApiBaseUrl, getErrorMessage, systemApi } from '@/services'
 import { broadcastInvalidate } from '@/utils/crossTabSync'
+import { downloadSavedBackup } from '@/utils/serverBackupDownload'
 import './SettingsPage.css'
 
 const APP_VERSION = '2.3.1'
@@ -77,11 +78,13 @@ export function SettingsPage() {
     setIsExporting(true)
     try {
       const result = await systemApi.exportAll()
-      pushToast({
-        tone: 'success',
-        title: 'Backup exported',
-        description: result.message || `Saved to ${result.path}`,
-      })
+      pushToast(
+        await downloadSavedBackup(
+          result,
+          systemApi.downloadSettingsBackup,
+          'Backup exported',
+        ),
+      )
     } catch (error) {
       pushToast({
         tone: 'danger',
@@ -185,8 +188,8 @@ export function SettingsPage() {
           <p className="info-card__eyebrow">Backup</p>
           <h3 className="info-card__title">Export / Import all</h3>
           <p className="info-card__body">
-            Export saves a full backup. Import restores it and replaces current
-            data.
+            Export saves a full backup on the server and downloads a copy to
+            this browser. Import restores it and replaces current data.
           </p>
           <div className="settings-page__actions">
             <button

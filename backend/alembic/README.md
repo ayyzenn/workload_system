@@ -4,7 +4,7 @@ Alembic is **not** the runtime schema path for FWMS.
 
 | Path | Role |
 |------|------|
-| `database/schema.sql` | Authoritative greenfield DDL (Docker init, `setup.sh`) |
+| `miscellaneous/database/schema.sql` | Authoritative greenfield DDL (baked into the `fwms-db` image) |
 | `backend/app/db/schema_patches.py` | Additive upgrades on every API startup for existing volumes |
 | `backend/alembic/` | Historical / unused revision files. Do not `alembic upgrade` in production. |
 

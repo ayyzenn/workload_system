@@ -3,26 +3,28 @@
 # Does NOT touch PostgreSQL (5432) — DB stays on localhost.
 #
 # Usage (from repo root):
-#   chmod +x scripts/allow_lan_fwms.sh
-#   ./scripts/allow_lan_fwms.sh              # interactive: Enable / Disable
-#   ./scripts/allow_lan_fwms.sh --enable     # allow 8085 + 8000
-#   ./scripts/allow_lan_fwms.sh --disable    # remove those app-port rules only
+#   chmod +x miscellaneous/scripts/allow_lan_fwms.sh
+#   ./miscellaneous/scripts/allow_lan_fwms.sh              # interactive: Enable / Disable
+#   ./miscellaneous/scripts/allow_lan_fwms.sh --enable     # allow 8086 + 8001
+#   ./miscellaneous/scripts/allow_lan_fwms.sh --disable    # remove those app-port rules only
 #
 # Optional:
-#   FWMS_API_PORT=8000 FWMS_FE_PORT=8085 ./scripts/allow_lan_fwms.sh --enable
-#   ./scripts/allow_lan_fwms.sh --enable --dry-run
+#   FWMS_API_PORT=8001 FWMS_FE_PORT=8086 ./miscellaneous/scripts/allow_lan_fwms.sh --enable
+#   ./miscellaneous/scripts/allow_lan_fwms.sh --enable --dry-run
 #
-# Start the app separately with:  python run.py
+# Start the app separately: docker compose -f docker-compose.dev.yml up -d --build
+# Note: Docker publishes ports through its own iptables rules, which ufw does
+# not filter; this script matters for hosts whose firewall blocks Docker ports.
 
 set -euo pipefail
 
-API_PORT="${FWMS_API_PORT:-8000}"
-FE_PORT="${FWMS_FE_PORT:-8085}"
+API_PORT="${FWMS_API_PORT:-8001}"
+FE_PORT="${FWMS_FE_PORT:-8086}"
 DRY_RUN=0
 MODE="" # enable | disable
 
 usage() {
-  sed -n '1,16p' "$0"
+  sed -n '1,17p' "$0"
 }
 
 for arg in "$@"; do
@@ -187,7 +189,7 @@ print_urls() {
   fi
   echo
   echo "Same Wi-Fi / LAN only. Postgres stays on localhost (not opened)."
-  echo "Start the app with:  python run.py"
+  echo "Start the app with:  docker compose -f docker-compose.dev.yml up -d --build"
 }
 
 enable_firewalld() {

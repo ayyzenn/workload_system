@@ -4,19 +4,22 @@ FastAPI + SQLAlchemy service for FWMS.
 
 ## Run
 
-```bash
-source /home/ayyzenn/Desktop/uni/work_load/venv/bin/activate
-cd /home/ayyzenn/Desktop/uni/work_load/backend
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-Docs: http://127.0.0.1:8000/docs
-
-## Apply schema (once)
+The backend runs in Docker with the rest of the stack (see
+`miscellaneous/docs/DEVELOPMENT.md`):
 
 ```bash
-psql -U fwms -d fwms -h localhost -f /home/ayyzenn/Desktop/uni/work_load/database/schema.sql
+docker compose -f docker-compose.dev.yml up -d --build
 ```
+
+Docs: http://127.0.0.1:8001/docs
+
+The image entrypoint (`docker-entrypoint.sh`) creates the backup folders under
+`FWMS_BACKUP_DIR` and then runs uvicorn as the owner of that folder. The schema
+for a new database comes from `miscellaneous/database/schema.sql` (baked into
+the `fwms-db` image). Existing databases are patched at startup by
+`app/db/schema_patches.py`.
+
+Tests: `./miscellaneous/scripts/test.sh` from the repo root.
 
 ## API map
 
@@ -60,8 +63,8 @@ unchanged.
 Production (`APP_ENV` other than development/dev/local) refuses to start if
 `FWMS_ADMIN_TOKEN` is missing or obviously weak, or if `DATABASE_URL` uses
 missing or default development database credentials (`fwms:fwms`). Docker
-Compose requires `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB`
-explicitly; it does not default them.
+Compose (`docker-compose.server.yml`) requires `POSTGRES_USER`,
+`POSTGRES_PASSWORD`, `POSTGRES_DB` and `FWMS_ADMIN_TOKEN` explicitly.
 
 ### Preferences notes
 
@@ -84,40 +87,10 @@ explicitly; it does not default them.
 | Preference | Cascades assignments (allowed) |
 | Workload assignment | Always deletable |
 
-## Seed helpers (testing)
-
-```bash
-psql -U fwms -d fwms -h localhost <<'SQL'
-INSERT INTO departments (code, name) VALUES ('CS', 'Computer Science')
-ON CONFLICT (code) DO NOTHING;
-INSERT INTO faculty_ranks (code, name, sort_order)
-VALUES ('asst_prof', 'Assistant Professor', 30)
-ON CONFLICT (code) DO NOTHING;
-INSERT INTO terms (name, season, year, status)
-VALUES ('Spring 2026', 'spring', 2026, 'draft')
-ON CONFLICT (name) DO NOTHING;
-INSERT INTO programs (code, name)
-VALUES ('CS', 'Computer Science')
-ON CONFLICT (code) DO NOTHING;
-INSERT INTO sections (code, program_id, study_year, section_letter)
-SELECT 'BCS-6A', id, 6, 'A' FROM programs WHERE code = 'CS'
-ON CONFLICT (code) DO NOTHING;
-SQL
-```
-
 ## Excel import
 
-Insert-only workbook import (never overwrites existing rows).
-
-```bash
-pip install openpyxl python-multipart reportlab   # once, in project venv
-python scripts/import_workbook.py --file ../working_spring2026.xlsx \
-  --term-name "Spring 2026" --season spring --year 2026 --dry-run
-```
-
-API: `POST /api/v1/imports/excel`
-
-See `scripts/README.md` for details.
+Insert-only workbook import (never overwrites existing rows):
+`POST /api/v1/imports/excel`.
 
 ## Workload generate / export
 
@@ -125,13 +98,13 @@ Derives Overall + Final from primary assignments (Excel logic), then exports:
 
 ```bash
 # JSON preview
-curl "http://127.0.0.1:8000/api/v1/workload/generate?term_id=1" | jq .
+curl "http://127.0.0.1:8001/api/v1/workload/generate?term_id=1" | jq .
 
 # Excel (Final + Overall sheets)
-curl -OJ "http://127.0.0.1:8000/api/v1/workload/export/excel?term_id=1"
+curl -OJ "http://127.0.0.1:8001/api/v1/workload/export/excel?term_id=1"
 
 # PDF (Final then Overall, landscape)
-curl -OJ "http://127.0.0.1:8000/api/v1/workload/export/pdf?term_id=1"
+curl -OJ "http://127.0.0.1:8001/api/v1/workload/export/pdf?term_id=1"
 ```
 
 ## Layout

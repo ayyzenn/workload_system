@@ -16,7 +16,7 @@ from sqlalchemy.sql.sqltypes import Date, DateTime
 import app.models  # noqa: F401  # Ensure all ORM tables are registered.
 from app.core.exceptions import ValidationAppError
 from app.db.base import Base
-from app.utils.backup_storage import SETTINGS_BACKUP_DIR, write_json_backup
+from app.utils.backup_storage import settings_backup_dir, write_json_backup
 
 BACKUP_FORMAT = "fwms.system_backup"
 BACKUP_VERSION = 1
@@ -215,7 +215,7 @@ class SystemBackupService:
         payload["exported_at"] = _backup_exported_at_label(when)
         stamp = _backup_filename_stamp(when)
         filename = f"fwms-backup-{stamp}.json"
-        written = write_json_backup(SETTINGS_BACKUP_DIR, filename, payload)
+        written = write_json_backup(settings_backup_dir(), filename, payload)
 
         return {
             "success": True,

@@ -1,4 +1,4 @@
-"""BUG-07: GET and POST preference Excel exports share entry-year filter semantics."""
+"""BUG-07: preference Excel export entry-year filter semantics."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api.deps import get_preference_service
-from app.schemas.preferences import PreferenceBackupExportResult
 from app.services.preference_board_excel import parse_entry_year_filters
 
 
@@ -31,23 +30,10 @@ def test_parse_entry_year_filters_union(
 class _CapturingPreferenceService:
     def __init__(self) -> None:
         self.excel_kwargs: dict | None = None
-        self.backup_kwargs: dict | None = None
 
     def export_board_excel(self, term_id: int, **kwargs: object) -> tuple[bytes, str, dict]:
         self.excel_kwargs = {"term_id": term_id, **kwargs}
         return b"xlsx", "Fall 2026", {"offering_kind": "both"}
-
-    def export_board_excel_to_backup(
-        self, term_id: int, **kwargs: object
-    ) -> PreferenceBackupExportResult:
-        self.backup_kwargs = {"term_id": term_id, **kwargs}
-        return PreferenceBackupExportResult(
-            success=True,
-            message="ok",
-            path="/tmp/x.xlsx",
-            filename="x.xlsx",
-            term_id=term_id,
-        )
 
 
 def _assert_years(captured: dict | None, expected: list[int] | None) -> None:
@@ -64,7 +50,7 @@ def _assert_years(captured: dict | None, expected: list[int] | None) -> None:
         ({"entry_year": 2024, "entry_years": "2025,2024"}, [2024, 2025]),
     ],
 )
-def test_get_and_post_excel_export_same_year_filter(
+def test_excel_export_year_filter(
     client: TestClient,
     params: dict,
     expected: list[int] | None,
@@ -77,6 +63,6 @@ def test_get_and_post_excel_export_same_year_filter(
     assert get_response.status_code == 200
     _assert_years(service.excel_kwargs, expected)
 
+    # Excel is browser-download only; the old server-saving POST is gone.
     post_response = client.post("/api/v1/preferences/export/excel", params=query)
-    assert post_response.status_code == 200
-    _assert_years(service.backup_kwargs, expected)
+    assert post_response.status_code in (404, 405)

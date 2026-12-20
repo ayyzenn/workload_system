@@ -1,0 +1,109 @@
+name: fwms
+
+# SERVER stack. Runs the published images from Docker Hub; builds nothing.
+# For local development from source use docker-compose.dev.yml instead.
+#
+# Release flow:
+#   1. ./miscellaneous/scripts/publish.sh   (dev machine: build + push ayyzenn/fwms-*:latest)
+#   2. copy this file to the server as docker-compose.yml, next to a .env, then:
+#        docker compose pull
+#        docker compose up -d
+#
+# Images: ayyzenn/fwms-{db,backend,frontend}.
+# Settings: miscellaneous/docs/CONFIGURATION.md (in the repository).
+#
+# Server folder after the first start:
+#   docker-compose.yml
+#   .env
+#   storage/backup/settings/      Settings -> Export all
+#   storage/backup/preferences/   Preferences board / draft JSON exports
+
+x-app-dns: &app_dns
+  - 1.1.1.1
+  - 8.8.8.8
+
+services:
+  db:
+    image: ayyzenn/fwms-db:latest
+    pull_policy: ${FWMS_PULL_POLICY:-always}
+    restart: unless-stopped
+    dns: *app_dns
+    environment:
+      # Required. Applied only when the data volume is first created; changing
+      # them later does not change an existing database's credentials.
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Docker creates a missing bind-mount folder as root. This one-shot creates
+  # storage/backup and gives it to whoever owns the folder Compose was started
+  # from; the backend then runs as that user, so backups stay editable on the host.
+  dirs:
+    image: ayyzenn/fwms-backend:latest
+    pull_policy: ${FWMS_PULL_POLICY:-always}
+    restart: "no"
+    network_mode: "none"
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        mkdir -p /host/storage/backup/settings /host/storage/backup/preferences
+        chown -R "$$(stat -c '%u:%g' /host)" /host/storage
+    volumes:
+      - ./:/host
+
+  backend:
+    image: ayyzenn/fwms-backend:latest
+    pull_policy: ${FWMS_PULL_POLICY:-always}
+    restart: unless-stopped
+    dns: *app_dns
+    depends_on:
+      dirs: { condition: service_completed_successfully }
+      db: { condition: service_healthy }
+    environment:
+      APP_NAME: FWMS
+      # production refuses to start with a weak database password or a
+      # missing/weak FWMS_ADMIN_TOKEN.
+      APP_ENV: production
+      API_PREFIX: /api/v1
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      CORS_ORIGINS: ${FWMS_CORS_ORIGINS:-http://localhost:8086,http://127.0.0.1:8086}
+      MAX_UPLOAD_BYTES: "15728640"
+      FWMS_ADMIN_TOKEN: ${FWMS_ADMIN_TOKEN:?Set FWMS_ADMIN_TOKEN in .env}
+      # Web UI sign-in.
+      FWMS_LOGIN_USERNAME: ${FWMS_LOGIN_USERNAME:-admin}
+      FWMS_LOGIN_PASSWORD: ${FWMS_LOGIN_PASSWORD:?Set FWMS_LOGIN_PASSWORD in .env}
+      FWMS_BACKUP_DIR: /var/lib/fwms/backup
+      TZ: Asia/Karachi
+    volumes:
+      - ./storage/backup:/var/lib/fwms/backup
+    # No host port: only the frontend's nginx reaches the API.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 25s
+
+  frontend:
+    image: ayyzenn/fwms-frontend:latest
+    pull_policy: ${FWMS_PULL_POLICY:-always}
+    restart: unless-stopped
+    dns: *app_dns
+    depends_on:
+      backend: { condition: service_healthy }
+    # FWMS_PUBLISH_HOST=<server LAN IP> keeps the port off other interfaces.
+    ports:
+      - "${FWMS_PUBLISH_HOST:-0.0.0.0}:${FWMS_PORT:-8086}:80"
+
+volumes:
+  postgres_data:
+    name: ${FWMS_POSTGRES_VOLUME:-fwms_postgres_data}

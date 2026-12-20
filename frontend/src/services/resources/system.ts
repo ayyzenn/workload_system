@@ -42,6 +42,17 @@ export const systemApi = {
       ),
     )
   },
+  /** Fetch a Settings backup previously saved on the server by exportAll. */
+  async downloadSettingsBackup(filename: string): Promise<Blob> {
+    const res = await apiClient.get(
+      `${API_PREFIX}/system/backups/settings/${encodeURIComponent(filename)}`,
+      {
+        responseType: 'blob',
+        ...timeoutConfig(BACKUP_EXPORT_TIMEOUT_MS),
+      },
+    )
+    return res.data as Blob
+  },
   importAll(
     payload: Record<string, unknown>,
   ): Promise<SystemBackupImportResult> {

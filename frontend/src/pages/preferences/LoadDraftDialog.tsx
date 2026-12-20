@@ -58,8 +58,8 @@ export function LoadDraftDialog({
       <p className="load-draft-dialog__hint">
         Loading a draft replaces this term&apos;s Preferences board with the saved
         snapshot (offerings, Pref 1–2, notes, students, order). Export saves a
-        portable JSON file under <code>backup/preferences/</code> for Import on
-        another FWMS server.
+        portable JSON file on the server under <code>backup/preferences/</code>{' '}
+        and downloads a copy to this browser, for Import on another FWMS server.
       </p>
 
       {loading ? <p className="load-draft-dialog__empty">Loading drafts…</p> : null}

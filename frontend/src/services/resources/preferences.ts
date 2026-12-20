@@ -281,57 +281,16 @@ export const preferencesApi = {
       }),
     )
   },
-  async exportBoardExcel(
-    termId: number,
-    options?: {
-      batchId?: number | null
-      departmentCode?: string | null
-      offeringKind?: 'both' | 'courses' | 'labs' | null
-      programCode?: string | null
-      programCodes?: string[] | null
-      entryYear?: number | null
-      entryYears?: number[] | null
-      typeCategory?: string | null
-      typeNote?: string | null
-      offeringGroup?: OfferingGroup | null
-    },
-  ): Promise<PreferenceBackupExportResult> {
-    const programCodes =
-      options?.programCodes?.filter(Boolean) ??
-      (options?.programCode ? [options.programCode] : [])
-    const entryYears =
-      options?.entryYears ??
-      (options?.entryYear != null ? [options.entryYear] : [])
-    return unwrap(
-      apiClient.post<PreferenceBackupExportResult>(
-        `${API_PREFIX}/preferences/export/excel`,
-        null,
-        {
-          params: {
-            term_id: termId,
-            ...(options?.batchId != null ? { batch_id: options.batchId } : {}),
-            ...(options?.departmentCode
-              ? { department_code: options.departmentCode }
-              : {}),
-            ...(options?.offeringKind && options.offeringKind !== 'both'
-              ? { offering_kind: options.offeringKind }
-              : {}),
-            ...(programCodes.length > 0
-              ? { program_code: programCodes.join(',') }
-              : {}),
-            ...(entryYears.length > 0
-              ? { entry_years: entryYears.join(',') }
-              : {}),
-            ...(options?.typeCategory ? { type_category: options.typeCategory } : {}),
-            ...(options?.typeNote ? { type_note: options.typeNote } : {}),
-            ...(options?.offeringGroup
-              ? { offering_group: options.offeringGroup }
-              : {}),
-          },
-          ...timeoutConfig(DOCUMENT_EXPORT_TIMEOUT_MS),
-        },
-      ),
+  /** Fetch a Preferences JSON file previously saved on the server by exportBoard / exportDraft. */
+  async downloadBackup(filename: string): Promise<Blob> {
+    const res = await apiClient.get(
+      `${API_PREFIX}/preferences/backups/${encodeURIComponent(filename)}`,
+      {
+        responseType: 'blob',
+        ...timeoutConfig(BACKUP_EXPORT_TIMEOUT_MS),
+      },
     )
+    return res.data as Blob
   },
   async downloadBoardExcel(
     termId: number,

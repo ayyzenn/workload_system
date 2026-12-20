@@ -1,0 +1,107 @@
+name: fwms-dev
+
+# Local development stack: every image is built from THIS checkout
+# (./backend, ./frontend, ./miscellaneous/database). Nothing is pulled from
+# Docker Hub except the stock base images (postgres, python, node, nginx).
+#
+#   docker compose -f docker-compose.dev.yml up -d --build      # build + start
+#   docker compose -f docker-compose.dev.yml logs -f backend    # follow logs
+#   docker compose -f docker-compose.dev.yml down               # stop
+#   docker compose -f docker-compose.dev.yml down -v            # stop + wipe the database
+#
+# App:      http://localhost:8086
+# API docs: http://localhost:8001/docs
+#
+# Works without a .env (development defaults). Uses its own project name and
+# volume, so it never touches a stack started from docker-compose.server.yml.
+
+services:
+  db:
+    image: fwms-db:dev
+    build: ./miscellaneous/database
+    pull_policy: build
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fwms}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fwms}
+      POSTGRES_DB: ${POSTGRES_DB:-fwms}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # Exposed so you can connect with psql/DBeaver: localhost:5433
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Docker creates a missing bind-mount folder as root. This one-shot creates
+  # miscellaneous/storage/backup and gives it to whoever owns this checkout;
+  # the backend then runs as that user, so backups stay editable on the host.
+  dirs:
+    image: fwms-backend:dev
+    pull_policy: never
+    restart: "no"
+    network_mode: "none"
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        mkdir -p /host/miscellaneous/storage/backup/settings /host/miscellaneous/storage/backup/preferences
+        chown -R "$$(stat -c '%u:%g' /host)" /host/miscellaneous/storage
+    volumes:
+      - ./:/host
+
+  backend:
+    image: fwms-backend:dev
+    build: ./backend
+    pull_policy: build
+    restart: unless-stopped
+    depends_on:
+      dirs: { condition: service_completed_successfully }
+      db: { condition: service_healthy }
+    environment:
+      APP_NAME: FWMS
+      # development skips the strong-password / admin-token checks. Set
+      # FWMS_APP_ENV=production in .env to test exactly what the server runs.
+      APP_ENV: ${FWMS_APP_ENV:-development}
+      API_PREFIX: /api/v1
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-fwms}:${POSTGRES_PASSWORD:-fwms}@db:5432/${POSTGRES_DB:-fwms}
+      CORS_ORIGINS: http://localhost:8086,http://127.0.0.1:8086,http://localhost:8085,http://127.0.0.1:8085
+      MAX_UPLOAD_BYTES: "15728640"
+      # Unset = reset / delete-all endpoints stay closed (401).
+      FWMS_ADMIN_TOKEN: ${FWMS_ADMIN_TOKEN:-}
+      # Web UI sign-in. Unset password = admin / admin@123 (development only).
+      FWMS_LOGIN_USERNAME: ${FWMS_LOGIN_USERNAME:-admin}
+      FWMS_LOGIN_PASSWORD: ${FWMS_LOGIN_PASSWORD:-}
+      FWMS_BACKUP_DIR: /var/lib/fwms/backup
+      TZ: Asia/Karachi
+    volumes:
+      # Settings and Preferences backups land here on your machine.
+      - ./miscellaneous/storage/backup:/var/lib/fwms/backup
+    ports:
+      - "127.0.0.1:8001:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 25s
+
+  frontend:
+    image: fwms-frontend:dev
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ""
+    pull_policy: build
+    restart: unless-stopped
+    depends_on:
+      backend: { condition: service_healthy }
+    ports:
+      - "${FWMS_PORT:-8086}:80"
+
+volumes:
+  postgres_data:

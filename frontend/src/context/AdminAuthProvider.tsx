@@ -7,9 +7,9 @@ import {
   type ReactNode,
 } from 'react'
 import { ADMIN_SESSION_STORAGE_KEY } from '@/context/types'
+import { ApiError } from '@/services/errors'
+import { authApi } from '@/services/resources/auth'
 
-const ADMIN_USERNAME = 'admin'
-const ADMIN_PASSWORD = 'admin@123'
 const SESSION_VALUE = '1'
 
 function readSessionAuthenticated(): boolean {
@@ -22,7 +22,8 @@ function readSessionAuthenticated(): boolean {
 
 type AdminAuthContextValue = {
   isAuthenticated: boolean
-  login: (username: string, password: string) => boolean
+  /** Resolves true when the server accepts the credentials. Throws on network/server errors. */
+  login: (username: string, password: string) => Promise<boolean>
   logout: () => void
 }
 
@@ -35,11 +36,14 @@ type AdminAuthProviderProps = {
 export function AdminAuthProvider({ children }: AdminAuthProviderProps) {
   const [isAuthenticated, setIsAuthenticated] = useState(readSessionAuthenticated)
 
-  const login = useCallback((username: string, password: string) => {
-    const ok =
-      username.trim() === ADMIN_USERNAME && password === ADMIN_PASSWORD
-    if (!ok) {
-      return false
+  const login = useCallback(async (username: string, password: string) => {
+    try {
+      await authApi.login(username, password)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        return false
+      }
+      throw error
     }
     try {
       sessionStorage.setItem(ADMIN_SESSION_STORAGE_KEY, SESSION_VALUE)

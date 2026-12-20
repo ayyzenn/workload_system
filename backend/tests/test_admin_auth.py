@@ -267,6 +267,6 @@ def test_token_not_hardcoded_in_application_source() -> None:
 
 
 def test_env_example_uses_rejected_placeholder() -> None:
-    example = (REPO_ROOT / "backend" / ".env.example").read_text(encoding="utf-8")
+    example = (REPO_ROOT / "miscellaneous" / ".env.example").read_text(encoding="utf-8")
     assert "FWMS_ADMIN_TOKEN=" in example
     assert "replace-me-with-output-of-secrets-token-urlsafe-32" in example

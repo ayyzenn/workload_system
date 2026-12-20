@@ -62,7 +62,7 @@ from app.services.preference_transfer import (
     parse_export_payload,
     portable_from_legacy_draft_rows,
 )
-from app.utils.backup_storage import PREFERENCES_BACKUP_DIR, write_bytes_backup, write_json_backup
+from app.utils.backup_storage import preferences_backup_dir, write_json_backup
 from app.utils.catalog_order import catalog_code_sort_key
 from app.utils.http import download_filename_stamp, safe_download_filename
 
@@ -768,7 +768,7 @@ class PreferenceService:
         return build_portable_board(self.repo.db, term_id=term_id)
 
     def export_board_to_backup(self, term_id: int) -> PreferenceBackupExportResult:
-        """Save a portable Preferences JSON snapshot into ``backup/preferences/``."""
+        """Save a portable Preferences JSON snapshot into the server ``backup/preferences/`` folder."""
         payload = self.export_board(term_id)
         term_name = str((payload.get("term") or {}).get("name") or f"term_{term_id}")
         stamp = download_filename_stamp()
@@ -777,7 +777,7 @@ class PreferenceService:
             fallback=f"preferences_{term_id}_{stamp}",
             extension=".json",
         )
-        written = write_json_backup(PREFERENCES_BACKUP_DIR, filename, payload)
+        written = write_json_backup(preferences_backup_dir(), filename, payload)
         exported_at = str(payload.get("exported_at") or "")
         record_audit(
             self.repo.db,
@@ -930,97 +930,6 @@ class PreferenceService:
             )
         return content, board.term_name, filters
 
-    def export_board_excel_to_backup(
-        self,
-        term_id: int,
-        *,
-        batch_id: int | None = None,
-        department_code: str | None = None,
-        offering_kind: str | None = None,
-        program_code: str | None = None,
-        entry_year: int | None = None,
-        entry_years: list[int] | None = None,
-        type_category: str | None = None,
-        type_note: str | None = None,
-        offering_group: str | None = None,
-    ) -> PreferenceBackupExportResult:
-        """Save offerings Excel into ``backup/preferences/``."""
-        content, term_name, filters = self.export_board_excel(
-            term_id,
-            batch_id=batch_id,
-            department_code=department_code,
-            offering_kind=offering_kind,
-            program_code=program_code,
-            entry_year=entry_year,
-            entry_years=entry_years,
-            type_category=type_category,
-            type_note=type_note,
-            offering_group=offering_group,
-        )
-        stamp = download_filename_stamp()
-        bits = [f"offerings_{term_name}"]
-        fallback_bits = [f"offerings_{term_id}"]
-        dept_code = filters.get("department_code")
-        kind = str(filters.get("offering_kind") or "both")
-        batch_label = filters.get("batch_label")
-        program = filters.get("program_code")
-        category = filters.get("type_category")
-        if isinstance(dept_code, str) and dept_code:
-            bits.append(dept_code)
-            fallback_bits.append(dept_code)
-        if isinstance(program, str) and program:
-            bits.append(program)
-            fallback_bits.append(program)
-        if isinstance(category, str) and category:
-            bits.append(category)
-            fallback_bits.append(category)
-        if kind != "both":
-            bits.append(kind)
-            fallback_bits.append(kind)
-        if isinstance(batch_label, str) and batch_label:
-            bits.append(batch_label)
-            fallback_bits.append(f"batch_{batch_id}")
-        bits.append(stamp)
-        fallback_bits.append(stamp)
-        filename = safe_download_filename(
-            "_".join(bits),
-            fallback="_".join(fallback_bits),
-            extension=".xlsx",
-        )
-        written = write_bytes_backup(PREFERENCES_BACKUP_DIR, filename, content)
-        record_audit(
-            self.repo.db,
-            action="preference_board.exported_excel",
-            message=f"Exported offerings Excel {written['filename']} to {written['path']}",
-            entity_type="term",
-            entity_id=term_id,
-            details={
-                "filename": written["filename"],
-                "path": written["path"],
-                **filters,
-            },
-            commit=True,
-        )
-        parts = [
-            f"{key} {value}"
-            for key, value in (
-                ("dept", dept_code),
-                ("program", program),
-                ("type", category),
-                ("kind", kind if kind != "both" else None),
-                ("batch", batch_label),
-            )
-            if value
-        ]
-        suffix = f" ({', '.join(parts)})" if parts else ""
-        return PreferenceBackupExportResult(
-            success=True,
-            message=f"Offerings Excel saved to {written['path']}{suffix}",
-            path=written["path"],
-            filename=written["filename"],
-            term_id=term_id,
-        )
-
     def unassign_preferences(
         self, payload: PreferenceUnassignRequest
     ) -> PreferenceUnassignResult:
@@ -1100,7 +1009,7 @@ class PreferenceService:
         )
 
     def export_draft_to_backup(self, draft_id: int) -> PreferenceBackupExportResult:
-        """Save a draft Preferences JSON snapshot into ``backup/preferences/``."""
+        """Save a draft Preferences JSON snapshot into the server ``backup/preferences/`` folder."""
         payload = self.export_draft(draft_id)
         draft_name = str((payload.get("source") or {}).get("draft_name") or f"draft_{draft_id}")
         term_name = str((payload.get("term") or {}).get("name") or "term")
@@ -1111,7 +1020,7 @@ class PreferenceService:
             fallback=f"preferences_draft_{draft_id}_{stamp}",
             extension=".json",
         )
-        written = write_json_backup(PREFERENCES_BACKUP_DIR, filename, payload)
+        written = write_json_backup(preferences_backup_dir(), filename, payload)
         exported_at = str(payload.get("exported_at") or "")
         record_audit(
             self.repo.db,

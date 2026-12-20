@@ -10,10 +10,14 @@ export default defineConfig({
     },
   },
   server: {
-    // Listen on all interfaces so same-LAN colleagues can open the UI.
-    // `run.py` also passes `--host 0.0.0.0`; keep this so `npm run dev` alone is LAN-safe.
+    // Optional hot-reload UI: `npm run dev` while docker-compose.dev.yml runs
+    // the backend. /api goes to the dev stack's backend port, like nginx does.
     host: '0.0.0.0',
     port: 8085,
     strictPort: true,
+    proxy: {
+      '/api': { target: 'http://127.0.0.1:8001', changeOrigin: false },
+      '/health': { target: 'http://127.0.0.1:8001', changeOrigin: false },
+    },
   },
 })

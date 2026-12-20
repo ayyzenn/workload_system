@@ -1,6 +1,6 @@
 # app/models/
 
-SQLAlchemy ORM mappings for `database/schema.sql`.
+SQLAlchemy ORM mappings for `miscellaneous/database/schema.sql`.
 
 | Module | Contents |
 |--------|----------|

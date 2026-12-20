@@ -71,6 +71,16 @@ class Settings(BaseSettings):
         default=None,
         alias="FWMS_ADMIN_TOKEN",
     )
+    # Sign-in for the web UI. Development falls back to admin / admin@123 when
+    # the password is unset; production refuses to start without a strong one.
+    fwms_login_username: str = Field(default="admin", alias="FWMS_LOGIN_USERNAME")
+    fwms_login_password: str | None = Field(default=None, alias="FWMS_LOGIN_PASSWORD")
+    # Root folder for server-side Settings / Preferences JSON backups.
+    # Unset → <repo>/miscellaneous/storage/backup (see app.utils.backup_storage).
+    fwms_backup_dir: str | None = Field(
+        default=None,
+        alias="FWMS_BACKUP_DIR",
+    )
 
     @field_validator("cors_origins", mode="before")
     @classmethod

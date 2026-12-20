@@ -4,6 +4,7 @@ from fastapi import APIRouter
 
 from app.api.v1.routers import (
     audit,
+    auth,
     batch_advisors,
     batches,
     course_type_tags,
@@ -25,6 +26,7 @@ from app.api.v1.routers import (
 )
 
 api_router = APIRouter()
+api_router.include_router(auth.router)
 api_router.include_router(departments.router)
 api_router.include_router(teachers.router)
 api_router.include_router(batch_advisors.router)

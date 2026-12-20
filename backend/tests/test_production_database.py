@@ -27,6 +27,7 @@ def _production_env(
 ) -> None:
     monkeypatch.setenv("APP_ENV", "production")
     monkeypatch.setenv("FWMS_ADMIN_TOKEN", admin_token)
+    monkeypatch.setenv("FWMS_LOGIN_PASSWORD", "unit-test-login-password-value")
     monkeypatch.setenv("DATABASE_URL", database_url)
     get_settings.cache_clear()
 

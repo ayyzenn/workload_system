@@ -19,6 +19,7 @@ export function LoginPage() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -26,14 +27,21 @@ export function LoginPage() {
     }
   }, [from, isAuthenticated, navigate])
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
-    if (login(username, password)) {
-      navigate(from, { replace: true })
-      return
+    setSubmitting(true)
+    try {
+      if (await login(username, password)) {
+        navigate(from, { replace: true })
+        return
+      }
+      setError('Invalid username or password.')
+    } catch {
+      setError('Could not reach the server. Try again.')
+    } finally {
+      setSubmitting(false)
     }
-    setError('Invalid username or password.')
   }
 
   if (isAuthenticated) {
@@ -84,8 +92,12 @@ export function LoginPage() {
             </p>
           ) : null}
 
-          <button type="submit" className="btn btn--primary login-page__submit">
-            Sign in
+          <button
+            type="submit"
+            className="btn btn--primary login-page__submit"
+            disabled={submitting}
+          >
+            {submitting ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
       </div>

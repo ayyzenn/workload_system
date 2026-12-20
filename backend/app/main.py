@@ -22,7 +22,10 @@ from app.core.request_context import (
     reset_client_identity,
     set_client_identity,
 )
-from app.core.security import assert_production_admin_token
+from app.core.security import (
+    assert_production_admin_token,
+    assert_production_login_password,
+)
 
 _CORS_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 _CORS_HEADERS = [
@@ -49,6 +52,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     cfg = get_settings()
     assert_production_database_credentials(cfg)
     assert_production_admin_token(cfg)
+    assert_production_login_password(cfg)
     from app.db.session import SessionLocal
     from app.db.schema_patches import ensure_schema_patches
 

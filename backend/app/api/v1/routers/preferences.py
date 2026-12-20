@@ -4,10 +4,11 @@ import json
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, File, Query, Response, UploadFile, status
+from fastapi.responses import FileResponse
 
 from app.api.deps import get_preference_service, pagination_params
 from app.core.config import get_settings
-from app.core.exceptions import ValidationAppError
+from app.core.exceptions import NotFoundError, ValidationAppError
 from app.schemas.preferences import (
     PreferenceBackupExportResult,
     PreferenceBoardReorder,
@@ -28,6 +29,7 @@ from app.schemas.preferences import (
 )
 from app.services.preference_board_excel import parse_entry_year_filters
 from app.services.preferences import PreferenceService
+from app.utils.backup_storage import resolve_backup_file
 from app.utils.http import download_filename_stamp, safe_download_filename
 
 router = APIRouter(prefix="/preferences", tags=["preferences"])
@@ -68,57 +70,20 @@ def export_preference_board(
     term_id: int = Query(..., gt=0),
     service: PreferenceService = Depends(get_preference_service),
 ) -> PreferenceBackupExportResult:
-    """Save a portable JSON snapshot of the term Preferences board into backup/preferences/."""
+    """Save a portable JSON snapshot of the term Preferences board on the server (backup/preferences/).
+
+    The browser then downloads the same file via ``GET /preferences/backups/{filename}``.
+    """
     return service.export_board_to_backup(term_id)
 
 
-@router.post("/export/excel", response_model=PreferenceBackupExportResult)
-def export_preference_board_excel(
-    term_id: int = Query(..., gt=0),
-    batch_id: int | None = Query(None, gt=0),
-    department_code: str | None = Query(
-        None,
-        description="Pref 1 department: CS, SH, or EE_CE.",
-    ),
-    offering_kind: str | None = Query(
-        None,
-        description="courses, labs, or both (default).",
-    ),
-    program_code: str | None = Query(
-        None,
-        description="Batch program code(s), comma-separated (e.g. CS,SE).",
-    ),
-    entry_year: int | None = Query(None, ge=2000, le=2100),
-    entry_years: str | None = Query(
-        None,
-        description="Batch entry year(s), comma-separated (e.g. 2025,2026).",
-    ),
-    type_category: str | None = Query(
-        None,
-        description="Type category from note: core, elective, supporting, thesis, fyp, nc, other.",
-    ),
-    type_note: str | None = Query(
-        None,
-        description="Exact Type/note label, e.g. “BS CS Core” or “BS CS Elec.”.",
-    ),
-    offering_group: str | None = Query(
-        None,
-        description="regular, repeat, ms_cs, or ms_ds.",
-    ),
-    service: PreferenceService = Depends(get_preference_service),
-) -> PreferenceBackupExportResult:
-    """Save term offerings as Excel into backup/preferences/."""
-    return service.export_board_excel_to_backup(
-        term_id,
-        batch_id=batch_id,
-        department_code=department_code,
-        offering_kind=offering_kind,
-        program_code=program_code,
-        entry_years=parse_entry_year_filters(entry_year, entry_years),
-        type_category=type_category,
-        type_note=type_note,
-        offering_group=offering_group,
-    )
+@router.get("/backups/{filename}", response_class=FileResponse)
+def download_preference_backup(filename: str) -> FileResponse:
+    """Download a Preferences JSON file previously saved on the server (board or draft export)."""
+    path = resolve_backup_file("preferences", filename)
+    if path is None:
+        raise NotFoundError("Backup file not found", details={"filename": filename})
+    return FileResponse(path, media_type="application/json", filename=path.name)
 
 
 @router.get("/export/excel/file")
@@ -286,7 +251,10 @@ def export_preference_draft(
     draft_id: int,
     service: PreferenceService = Depends(get_preference_service),
 ) -> PreferenceBackupExportResult:
-    """Save a draft as portable Preferences JSON into backup/preferences/."""
+    """Save a draft as portable Preferences JSON on the server (backup/preferences/).
+
+    The browser then downloads the same file via ``GET /preferences/backups/{filename}``.
+    """
     return service.export_draft_to_backup(draft_id)
 
 

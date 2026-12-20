@@ -105,3 +105,74 @@ def require_admin(request: Request) -> None:
         raise UnauthorizedError(_UNAUTHORIZED_MESSAGE)
     if provided is None or not _tokens_match(provided, expected):
         raise UnauthorizedError(_UNAUTHORIZED_MESSAGE)
+
+
+# --- Web UI sign-in --------------------------------------------------------
+
+# Used only in development when FWMS_LOGIN_PASSWORD is unset, so the dev stack
+# works without a .env. Never accepted in production.
+DEV_LOGIN_PASSWORD = "admin@123"
+MIN_LOGIN_PASSWORD_LENGTH = 8
+
+_INSECURE_LOGIN_PASSWORDS = frozenset(
+    {
+        DEV_LOGIN_PASSWORD,
+        "admin",
+        "admin123",
+        "password",
+        "password123",
+        "changeme",
+        "12345678",
+        "fwms",
+    }
+)
+
+_LOGIN_FAILED_MESSAGE = "Invalid username or password."
+
+
+def is_usable_login_password(password: str | None) -> bool:
+    if password is None:
+        return False
+    candidate = password.strip()
+    if len(candidate) < MIN_LOGIN_PASSWORD_LENGTH:
+        return False
+    if candidate.casefold() in _INSECURE_LOGIN_PASSWORDS:
+        return False
+    if candidate.lower().startswith("replace-me"):
+        return False
+    return True
+
+
+def configured_login_password(settings: Settings | None = None) -> str | None:
+    """The password the UI sign-in accepts, or None when sign-in is closed."""
+    cfg = settings if settings is not None else get_settings()
+    password = cfg.fwms_login_password
+    if password:
+        if cfg.is_development or is_usable_login_password(password):
+            return password
+        return None
+    return DEV_LOGIN_PASSWORD if cfg.is_development else None
+
+
+def assert_production_login_password(settings: Settings | None = None) -> None:
+    """Refuse to boot outside development without a strong sign-in password."""
+    cfg = settings if settings is not None else get_settings()
+    if cfg.is_development:
+        return
+    if not is_usable_login_password(cfg.fwms_login_password):
+        raise RuntimeError(
+            "Refusing to start: FWMS_LOGIN_PASSWORD is missing or too weak "
+            f"(at least {MIN_LOGIN_PASSWORD_LENGTH} characters, not a common password)."
+        )
+
+
+def verify_login(username: str, password: str, settings: Settings | None = None) -> None:
+    """Raise UnauthorizedError unless username and password both match."""
+    cfg = settings if settings is not None else get_settings()
+    expected_password = configured_login_password(cfg)
+    expected_username = (cfg.fwms_login_username or "").strip()
+    # Compare both even when the first fails, so timing does not reveal which.
+    user_ok = _tokens_match(username.strip(), expected_username)
+    pass_ok = expected_password is not None and _tokens_match(password, expected_password)
+    if not (user_ok and pass_ok and expected_username):
+        raise UnauthorizedError(_LOGIN_FAILED_MESSAGE)

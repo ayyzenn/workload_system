@@ -20,20 +20,17 @@ src/
 
 ## Run
 
+The UI is built into an nginx image and served by the Docker stack at
+http://localhost:8086 (see `miscellaneous/docs/DEVELOPMENT.md`). nginx serves
+the build and proxies `/api` to the backend, so the bundle never contains a
+backend address.
+
+For hot reload while the dev stack runs:
+
 ```bash
 cd frontend
-npm install
-npm run dev
-```
-
-Open http://127.0.0.1:8085 (local Vite). Docker Compose serves the UI on **8086**.
-
-Backend must be running:
-
-```bash
-source ../venv/bin/activate
-cd ../backend
-uvicorn app.main:app --reload --port 8000
+npm ci
+npm run dev    # http://localhost:8085, /api proxied to localhost:8001
 ```
 
 ## API layer
@@ -46,7 +43,7 @@ uvicorn app.main:app --reload --port 8000
 | `src/components/LoadingSpinner.tsx` | Shared loading UI |
 | `src/components/ErrorState.tsx` | Shared error UI + retry |
 
-Env: `VITE_API_BASE_URL` (see `.env.example`).
+Env: `VITE_API_BASE_URL`. Leave it empty (the default) for same-origin `/api`.
 
 Named preference-draft dialogs exist under `src/pages/preferences/` but are not
 wired into PreferencesPage. Backend draft APIs remain live; JSON import/export

@@ -1,6 +1,6 @@
 """Lightweight schema patches for existing databases (no Alembic required).
 
-Authoritative greenfield DDL is ``database/schema.sql``. This module applies
+Authoritative greenfield DDL is ``miscellaneous/database/schema.sql``. This module applies
 additive upgrades on every API startup so older volumes keep working without
 ``alembic upgrade``. It must not silently delete application rows.
 """

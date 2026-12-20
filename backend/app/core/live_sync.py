@@ -31,6 +31,7 @@ _MUTATING_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 # Paths that should not trigger a broadcast (SSE itself, health, docs).
 _SKIP_PATH_SUFFIXES = (
     "/live/events",
+    "/auth/login",
     "/health",
     "/docs",
     "/redoc",

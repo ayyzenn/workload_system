@@ -8,7 +8,7 @@ import {
 } from 'react'
 import { ToastViewport, type ToastItem, type ToastTone } from '@/components/Toast'
 
-type ToastInput = {
+export type ToastInput = {
   title: string
   description?: string
   tone?: ToastTone

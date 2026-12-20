@@ -1,6 +1,6 @@
 # Database Design — Workload Rules + Faculty Constraints (FWMS v2.2)
 
-Canonical DDL: [`database/schema.sql`](../database/schema.sql).  
+Canonical DDL: [`miscellaneous/database/schema.sql`](../database/schema.sql).  
 ORM: [`backend/app/models/workload_rules.py`](../backend/app/models/workload_rules.py).  
 Alembic: revision `20260724_0001`.  
 Runtime bootstrap for existing DBs: [`backend/app/db/schema_patches.py`](../backend/app/db/schema_patches.py).
@@ -122,9 +122,9 @@ Existing `faculty.max_courses`, `is_active`, `on_leave` remain for Preferences /
 
 | Path | Role |
 |------|------|
-| `database/schema.sql` | **Authoritative** greenfield DDL (Docker `initdb`, `setup.sh`) |
+| `miscellaneous/database/schema.sql` | **Authoritative** greenfield DDL (baked into the `fwms-db` image, runs on an empty volume) |
 | `schema_patches.ensure_schema_patches` | **Authoritative** upgrade path for existing volumes (runs on every API start). Additive DDL only; must not silently delete rows. |
-| Alembic (`backend/alembic/`) | Dormant. Not applied in Docker, `setup.sh`, or API startup. Kept as history; do not `alembic upgrade` in production. |
+| Alembic (`backend/alembic/`) | Dormant. Not applied in Docker or at API startup. Kept as history; do not `alembic upgrade` in production. |
 
 A full cutover to Alembic is a later project: baseline revision matching `schema.sql`, stamp existing databases, then retire `schema_patches.py`. Until then, do not treat Alembic as live.
 
