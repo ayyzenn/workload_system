@@ -1,0 +1,29 @@
+.empty-state {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: center;
+  padding: 1.5rem 0.75rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty-state--compact {
+  padding: 1.25rem 0.55rem;
+}
+
+.empty-state__title {
+  margin: 0;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.empty-state__description {
+  margin: 0;
+  font-size: 0.95rem;
+  max-width: 36rem;
+}
+
+.empty-state__action {
+  margin-top: 0.35rem;
+}

@@ -1,0 +1,75 @@
+.course-form__checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.course-form__checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.course-form__checkbox input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--accent);
+}
+
+.course-import-form__hint,
+.course-import-form__report {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.course-import-form__report {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.course-import-form__report p {
+  margin: 0;
+}
+
+.course-import-form__already {
+  display: grid;
+  gap: 0.35rem;
+  max-height: 12rem;
+  overflow: auto;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  background: color-mix(in srgb, var(--warning-soft) 35%, transparent);
+}
+
+.course-import-form__already-title {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.course-import-form__already-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--text);
+  font-size: 0.86rem;
+}
+
+.course-import-form__already-row {
+  color: var(--text-muted);
+}
+
+.course-import-form__already-more {
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.course-import-form__checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+

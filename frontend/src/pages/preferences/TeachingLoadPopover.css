@@ -1,0 +1,100 @@
+.teaching-load-popover {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: -0.25rem 0;
+}
+
+.teaching-load-popover__summary {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.teaching-load-popover__list {
+  margin: 0 -1rem;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  max-height: min(50vh, 18rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.teaching-load-popover__item {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.teaching-load-popover__item:last-child {
+  border-bottom: 0;
+}
+
+.teaching-load-popover__item--focus {
+  background: color-mix(in srgb, var(--accent-soft) 40%, transparent);
+}
+
+.teaching-load-popover__course {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  align-items: baseline;
+}
+
+.teaching-load-popover__code {
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.teaching-load-popover__name {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.teaching-load-popover__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.65rem;
+  align-items: center;
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.teaching-load-popover__chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.68rem;
+  font-weight: 650;
+  color: var(--text);
+  background: var(--bg-muted);
+}
+
+.teaching-load-popover__chip--visiting {
+  border-color: color-mix(in srgb, var(--warning) 35%, var(--border));
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.teaching-load-popover__chip--error {
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.teaching-load-popover__chip--ok {
+  border-color: color-mix(in srgb, var(--border-strong) 50%, var(--border));
+  background: color-mix(in srgb, var(--bg-muted) 80%, var(--bg));
+  color: var(--text-muted);
+}
+
+.teaching-load-popover__empty {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}

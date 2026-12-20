@@ -1,0 +1,15 @@
+.settings-page {
+  display: grid;
+  gap: 1.1rem;
+  width: 100%;
+}
+
+.settings-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.settings-page__file-input {
+  display: none;
+}

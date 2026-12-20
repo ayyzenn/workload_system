@@ -1,0 +1,9 @@
+.search-bar {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.search-bar--embedded {
+  gap: 0;
+  min-width: 0;
+}

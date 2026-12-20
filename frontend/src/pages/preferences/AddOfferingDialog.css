@@ -1,0 +1,88 @@
+.add-offering-dialog__catalog-hint {
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-muted);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.course-combobox {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  z-index: 2;
+}
+
+.course-combobox__menu {
+  position: absolute;
+  top: calc(100% - 0.15rem);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  max-height: 16rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+}
+
+.course-combobox__empty {
+  margin: 0;
+  padding: 0.85rem 0.9rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.course-combobox__option {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr auto;
+  gap: 0.55rem;
+  align-items: baseline;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.course-combobox__option:last-child {
+  border-bottom: none;
+}
+
+.course-combobox__option--active,
+.course-combobox__option:hover {
+  background: var(--bg-muted);
+}
+
+.course-combobox__option--selected {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.course-combobox__code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-weight: 650;
+  font-size: 0.82rem;
+}
+
+.course-combobox__name {
+  font-size: 0.88rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.course-combobox__cr {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}

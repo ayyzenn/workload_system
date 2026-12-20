@@ -1,0 +1,33 @@
+.confirm-dialog__message {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.confirm-dialog__token {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.9rem;
+}
+
+.confirm-dialog__token-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.confirm-dialog__token-input {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 6px;
+  background: var(--surface-input, transparent);
+  color: inherit;
+  font: inherit;
+}
+
+.confirm-dialog__token-hint {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}

@@ -1,0 +1,15 @@
+.resource-page {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+}
+
+.resource-page__toolbar {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.resource-page__panel {
+  display: grid;
+  gap: 1rem;
+}

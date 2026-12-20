@@ -1,0 +1,69 @@
+/* Department / program identity badges — CS / SH / EE_CE and CS / SE / AI. */
+
+.dept-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1.35;
+}
+
+.dept-badge--CS {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.dept-badge--SH,
+.dept-badge--SE {
+  border-color: color-mix(in srgb, #9a3412 35%, var(--border));
+  background: color-mix(in srgb, #ffedd5 70%, var(--bg-elevated));
+  color: #9a3412;
+}
+
+.dept-badge--EE_CE,
+.dept-badge--AI {
+  border-color: color-mix(in srgb, #1e40af 35%, var(--border));
+  background: color-mix(in srgb, #dbeafe 70%, var(--bg-elevated));
+  color: #1e40af;
+}
+
+.dept-badge--default {
+  border-color: var(--border);
+  background: var(--bg-muted);
+  color: var(--text-muted);
+}
+
+[data-theme='dark'] .dept-badge--SH,
+[data-theme='dark'] .dept-badge--SE {
+  border-color: color-mix(in srgb, #fdba74 40%, var(--border));
+  background: color-mix(in srgb, #7c2d12 55%, var(--bg-elevated));
+  color: #fdba74;
+}
+
+[data-theme='dark'] .dept-badge--EE_CE,
+[data-theme='dark'] .dept-badge--AI {
+  border-color: color-mix(in srgb, #93c5fd 40%, var(--border));
+  background: color-mix(in srgb, #1e3a8a 55%, var(--bg-elevated));
+  color: #93c5fd;
+}
+
+.dept-badge-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.dept-badge-cell__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,4 @@
+# Architecture Decision Records
+
+One markdown file per decision, e.g. `001-assignee-model.md`.
+Record context, decision, and consequences. Do not put code here.

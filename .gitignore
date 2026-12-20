@@ -1,0 +1,47 @@
+# Environment
+.env
+.env.local
+backend/.env
+frontend/.env
+frontend/.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+backend/.venv/
+venv/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Runtime artifacts
+uploads/*
+!uploads/.gitkeep
+!uploads/README.md
+exports/*
+!exports/.gitkeep
+!exports/README.md
+# Generated JSON/Excel backups. Keep README + empty dir markers only.
+backup/*
+!backup/.gitkeep
+!backup/README.md
+!backup/settings/
+backup/settings/*
+!backup/settings/.gitkeep
+!backup/preferences/
+backup/preferences/*
+!backup/preferences/.gitkeep
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Excel analysis scratch
+_xlsx_analysis.json

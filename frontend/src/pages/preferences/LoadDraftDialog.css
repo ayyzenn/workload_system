@@ -1,0 +1,54 @@
+.load-draft-dialog__hint {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.load-draft-dialog__empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.load-draft-dialog__list {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 22rem;
+  overflow: auto;
+}
+
+.load-draft-dialog__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.load-draft-dialog__meta {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.load-draft-dialog__meta strong {
+  font-size: 0.95rem;
+}
+
+.load-draft-dialog__meta span {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.load-draft-dialog__actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.4rem;
+}

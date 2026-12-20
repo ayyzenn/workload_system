@@ -1,0 +1,48 @@
+.text-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.text-field__label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.text-field__input {
+  width: 100%;
+  height: 2.35rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.text-field__input:hover {
+  border-color: var(--border-strong);
+}
+
+.text-field__input:focus {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.text-field__input--error {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+}
+
+.text-field__hint,
+.text-field__error {
+  font-size: 0.8rem;
+}
+
+.text-field__hint {
+  color: var(--text-muted);
+}
+
+.text-field__error {
+  color: var(--danger);
+}

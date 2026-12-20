@@ -1,0 +1,93 @@
+.login-page {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 1.5rem;
+  background: var(--bg);
+}
+
+.login-page__panel {
+  width: min(100%, 24rem);
+  display: grid;
+  gap: 1.25rem;
+}
+
+.login-page__header {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.login-page__eyebrow {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.login-page__title {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.login-page__subtitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.login-page__form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.login-page__field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.login-page__label {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.login-page__input {
+  width: 100%;
+  height: 2.35rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.login-page__input:hover {
+  border-color: var(--border-strong);
+}
+
+.login-page__input:focus {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.login-page__error {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border));
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.login-page__submit {
+  width: 100%;
+  height: 2.35rem;
+  margin-top: 0.25rem;
+}

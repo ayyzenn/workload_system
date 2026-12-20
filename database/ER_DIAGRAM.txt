@@ -1,0 +1,238 @@
+Faculty Workload Management System (FWMS)
+PostgreSQL Logical ER Diagram (3NF)
+====================================
+
+Legend
+------
+  [PK]  primary key
+  [FK]  foreign key
+  [UQ]  unique
+  1     one
+  M     many
+  --o   optional (nullable FK)
+
+
+CORE REFERENCE
+--------------
+
+  departments                programs                   faculty_ranks
+  -------------              ----------                 -------------
+  [PK] id                    [PK] id                    [PK] id
+  [UQ] code                  [UQ] code                  [UQ] code
+       name                       name                       name
+                                  department_id [FK] --o
+
+
+  terms                      curriculum_slots           role_types
+  -----                      ----------------           ----------
+  [PK] id                    [PK] id                    [PK] id
+  [UQ] (season, year)        [UQ] code                  [UQ] code
+       name                       label                      name
+       status
+       starts_on
+       ends_on
+
+
+PEOPLE & ASSIGNMENT TARGETS
+---------------------------
+
+  faculty
+  -------
+  [PK] id
+       department_id [FK] ----> departments
+       rank_id [FK] ----------> faculty_ranks
+       full_name
+       display_name
+       is_active
+       on_leave
+  [UQ] (department_id, full_name)
+
+  assignees                          << polymorphic teaching target >>
+  ---------
+  [PK] id
+       kind                 -- faculty | department | placeholder
+       faculty_id [FK] --o -> faculty
+       department_id [FK]-o -> departments
+       label                -- e.g. "No Teacher Assigned"
+  CHECK: kind matches which FK/label is set
+
+  faculty_roles
+  -------------
+  [PK] id
+       faculty_id [FK] ------> faculty
+       role_type_id [FK] ----> role_types
+       term_id [FK] ------o -> terms          -- NULL = standing role
+       batch_id [FK] -----o -> batches        -- for batch_advisor
+       notes
+
+  batch_advisors                     << primary advisor per intake year + program >>
+  --------------
+  [PK] id
+       faculty_id [FK] ------> faculty
+       batch_id [FK] -----o -> batches        -- NULL when catalog batch missing
+       entry_year
+       program_code
+       notes
+  [UQ] (entry_year, program_code)
+  [UQ] batch_id (when not null)
+
+
+ACADEMIC STRUCTURE
+------------------
+
+  courses
+  -------
+  [PK] id
+  [UQ] code
+       name
+       credit_hours
+       is_active
+
+  course_type_tags
+  ----------------
+  [PK] id
+  [UQ] code
+       label
+       category             -- core | elective | supporting | thesis | fyp | nc | other
+       program_id [FK] --o -> programs
+
+  course_type_assignments            << which tag(s) a catalog course has >>
+  -----------------------
+  [PK] course_id [FK] ----> courses
+  [PK] course_type_tag_id [FK] -> course_type_tags
+
+  batches
+  -------
+  [PK] id
+       entry_year
+       program_id [FK] ------> programs
+       label
+  [UQ] (entry_year, program_id)
+
+  sections                           << BCS-6A etc.; owns program (3NF) >>
+  --------
+  [PK] id
+  [UQ] code
+       program_id [FK] ------> programs
+       study_year               -- 2,4,6,8 from code
+       section_letter           -- A,B,C,D
+
+
+CURRICULUM RULES & PLANNING
+---------------------------
+
+  course_prerequisites
+  --------------------
+  [PK] id
+       course_id [FK] ---------------> courses
+       prerequisite_course_id [FK] --> courses
+  [UQ] (course_id, prerequisite_course_id)
+  CHECK course_id <> prerequisite_course_id
+
+  course_prerequisite_programs
+  ----------------------------
+  [PK] prerequisite_id [FK] -> course_prerequisites
+  [PK] program_id [FK] ------> programs
+
+  planned_core_strengths
+  ----------------------
+  [PK] id
+       term_id [FK] ---------> terms
+       course_id [FK] -------> courses
+       expected_sections
+  [UQ] (term_id, course_id)
+
+  planned_core_strength_breakdowns
+  --------------------------------
+  [PK] id
+       planned_core_strength_id [FK] -> planned_core_strengths
+       batch_id [FK] ----------------> batches
+       section_count
+  [UQ] (planned_core_strength_id, batch_id)
+
+
+TERM OPERATIONS (system of record)
+----------------------------------
+
+  course_offerings
+  ----------------
+  [PK] id
+       term_id [FK] --------------> terms
+       course_id [FK] ------------> courses
+       section_id [FK] -----------> sections
+       batch_id [FK] ----------o -> batches
+       curriculum_slot_id [FK]-o -> curriculum_slots
+       expected_students
+       offering_group             -- regular | repeat | graduate
+       notes
+  [UQ] (term_id, course_id, section_id, offering_group)
+
+  teaching_assignments
+  --------------------
+  [PK] id
+       offering_id [FK] ----------> course_offerings
+       assignee_id [FK] ----------> assignees
+       preference_rank            -- 1 = primary (Pref1), 2/3 reserved
+  [UQ] (offering_id, preference_rank)
+
+
+RELATIONSHIP CARDINALITY
+------------------------
+
+  departments 1 ----< M faculty
+  departments 1 ----< M programs
+  departments 1 ----< M assignees (kind=department)
+
+  faculty_ranks 1 ----< M faculty
+  faculty 1 ----< M faculty_roles
+  role_types 1 ----< M faculty_roles
+  terms 1 ----< M faculty_roles (optional)
+  batches 1 ----< M faculty_roles (optional)
+  faculty 1 ----< M batch_advisors
+  batches 1 ----< M batch_advisors (optional)
+
+  faculty 1 ----< 0..1 assignees (kind=faculty)
+
+  programs 1 ----< M batches
+  programs 1 ----< M sections
+  programs 1 ----< M course_type_tags (optional)
+
+  courses 1 ----< M course_type_assignments >---- M course_type_tags
+  courses 1 ----< M course_prerequisites (as course)
+  courses 1 ----< M course_prerequisites (as prerequisite)
+  course_prerequisites 1 ----< M course_prerequisite_programs >---- M programs
+
+  terms 1 ----< M course_offerings
+  terms 1 ----< M planned_core_strengths
+  courses 1 ----< M course_offerings
+  sections 1 ----< M course_offerings
+  batches 1 ----< M course_offerings (optional)
+  curriculum_slots 1 ----< M course_offerings (optional)
+
+  course_offerings 1 ----< M teaching_assignments
+  assignees 1 ----< M teaching_assignments
+
+  planned_core_strengths 1 ----< M planned_core_strength_breakdowns
+  batches 1 ----< M planned_core_strength_breakdowns
+
+
+DERIVED (VIEWS — not base tables; preserves 3NF)
+------------------------------------------------
+
+  v_faculty_term_workload
+      faculty + term + SUM(courses.credit_hours) via primary assignments
+
+  v_offering_primary_assignee
+      offering + assignee where preference_rank = 1
+
+  (These replace Excel sheets Workload-Overall and Workload-Final.)
+
+
+EXPLICITLY NOT STORED (anti-3NF / Excel artifacts)
+--------------------------------------------------
+
+  - Helper key "TeacherName-N"
+  - Workload-Overall Course-1..Course-4 pivot columns
+  - Workload-Final Total Cr.hrs (derivable SUM)
+  - Duplicated course name/type/credits on preference rows
+  - Workload-Final columns beyond L (spreadsheet residue)

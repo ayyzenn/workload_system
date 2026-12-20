@@ -1,0 +1,19 @@
+.batch-advisors-page__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.batch-advisors-page__toolbar .select-field {
+  flex: 0 1 11rem;
+  min-width: 9rem;
+}
+
+.batch-advisors-page__search {
+  flex: 0 0 16rem;
+  width: 16rem;
+  max-width: 100%;
+  margin-left: auto;
+}

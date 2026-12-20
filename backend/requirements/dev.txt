@@ -1,0 +1,4 @@
+# Test-only dependencies (not installed in the Docker runtime image)
+
+pytest
+httpx

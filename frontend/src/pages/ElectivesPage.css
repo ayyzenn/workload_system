@@ -1,0 +1,197 @@
+.electives-page {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+}
+
+/*
+ * Unify chrome cards: eyebrow → title → body (reserved height) →
+ * action/value pinned to the bottom so selects and the matched count
+ * share one baseline.
+ */
+.electives-page .info-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.electives-page .info-card__eyebrow,
+.electives-page .info-card__title {
+  flex-shrink: 0;
+}
+
+.electives-page .info-card__body {
+  flex-shrink: 0;
+  min-height: calc(0.92rem * 1.45 * 2);
+}
+
+.electives-page .info-card__action {
+  margin-top: auto;
+  padding-top: 0.55rem;
+}
+
+.electives-page .info-card__action .info-card__value {
+  margin: 0;
+}
+
+/* Info-card actions are flex-centered; give selects full width + room for labels. */
+.electives-page .info-card .select-field {
+  margin: 0;
+  width: 100%;
+  min-width: 11rem;
+  text-align: left;
+}
+
+.electives-page .info-card .select-field__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.electives-page .info-card .select-field__input {
+  min-width: 11rem;
+  padding-right: 2rem;
+}
+
+.electives-page__placeholder {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.electives-page__skeleton,
+.electives-page__board {
+  display: grid;
+  gap: 1rem;
+}
+
+.electives-page__group {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem 1rem;
+  overflow: hidden;
+  border-left: 3px solid var(--border-strong);
+}
+
+.electives-page__group--CS {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--bg-elevated));
+}
+
+.electives-page__group--SE,
+.electives-page__group--SH {
+  border-left-color: #9a3412;
+  background: color-mix(in srgb, #ffedd5 40%, var(--bg-elevated));
+}
+
+.electives-page__group--AI,
+.electives-page__group--EE_CE {
+  border-left-color: #1e40af;
+  background: color-mix(in srgb, #dbeafe 40%, var(--bg-elevated));
+}
+
+.electives-page__group--default {
+  border-left-color: var(--border-strong);
+}
+
+.electives-page__group--empty {
+  opacity: 0.72;
+}
+
+[data-theme='dark'] .electives-page__group--SE,
+[data-theme='dark'] .electives-page__group--SH {
+  border-left-color: #fdba74;
+  background: color-mix(in srgb, #7c2d12 35%, var(--bg-elevated));
+}
+
+[data-theme='dark'] .electives-page__group--AI,
+[data-theme='dark'] .electives-page__group--EE_CE {
+  border-left-color: #93c5fd;
+  background: color-mix(in srgb, #1e3a8a 35%, var(--bg-elevated));
+}
+
+.electives-page__group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.electives-page__group-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.electives-page__group-head span {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.electives-page__term {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.electives-page__term-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.electives-page__table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.electives-page__table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.electives-page__table col.electives-page__col--code {
+  width: 12%;
+}
+
+.electives-page__table col.electives-page__col--title {
+  width: 52%;
+}
+
+.electives-page__table col.electives-page__col--credits {
+  width: 12%;
+}
+
+.electives-page__table col.electives-page__col--semester {
+  width: 24%;
+}
+
+.electives-page__table th,
+.electives-page__table td {
+  padding: 0.45rem 0.55rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.electives-page__table th {
+  color: var(--text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.electives-page__code,
+.electives-page__num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: left;
+}

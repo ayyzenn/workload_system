@@ -1,0 +1,7 @@
+/* Page-specific form styles only — shared chrome lives in resource-page / DataTable. */
+
+.department-form__checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}

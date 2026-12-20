@@ -1,0 +1,13 @@
+# Runtime dependencies
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg[binary]
+alembic
+pydantic
+pydantic-settings
+python-dotenv
+email-validator
+openpyxl
+python-multipart
+reportlab

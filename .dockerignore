@@ -1,0 +1,17 @@
+.git
+venv
+frontend/node_modules
+frontend/dist
+__pycache__
+.pytest_cache
+.ruff_cache
+*.pyc
+*.pyo
+*.pyd
+uploads/*
+exports/*
+backup/*
+!uploads/.gitkeep
+!exports/.gitkeep
+!backup/.gitkeep
+!backup/README.md

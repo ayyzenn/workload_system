@@ -1,0 +1,29 @@
+.error-state {
+  max-width: 28rem;
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+  background: var(--danger-soft);
+}
+
+.error-state__title {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--danger);
+}
+
+.error-state__message,
+.error-state__code {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.error-state__code {
+  margin-top: 0.25rem;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.8rem;
+}
+
+.error-state__retry {
+  margin-top: 0.85rem;
+}

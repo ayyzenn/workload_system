@@ -1,0 +1,327 @@
+.audit-page {
+  display: grid;
+  gap: 1.15rem;
+  width: 100%;
+}
+
+.audit-page__section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.audit-page__section-head {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.audit-page__section-head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.audit-page__section-head p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.audit-page__latest {
+  font-size: 1.55rem;
+}
+
+.audit-page .info-card .search-bar {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+}
+
+.audit-page .info-card .search-bar .text-field {
+  margin: 0;
+}
+
+.audit-page .info-card .search-bar .text-field__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.audit-panel {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.audit-panel .loading-spinner,
+.audit-panel .error-state,
+.audit-panel .empty-state {
+  margin: 1rem;
+}
+
+.audit-panel .error-state {
+  box-shadow: none;
+}
+
+.audit-panel__footer {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-muted) 40%, var(--bg-elevated));
+}
+
+.audit-timeline {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.audit-timeline__item {
+  display: grid;
+  grid-template-columns: 5.75rem 1fr;
+  gap: 1rem;
+  padding: 1rem 1.05rem;
+  border-bottom: 1px solid var(--border);
+  transition: background 140ms ease;
+}
+
+.audit-timeline__item:hover {
+  background: color-mix(in srgb, var(--accent-soft) 22%, transparent);
+}
+
+.audit-timeline__item:last-child {
+  border-bottom: none;
+}
+
+.audit-timeline__time {
+  display: grid;
+  gap: 0.15rem;
+  align-content: start;
+  padding-top: 0.1rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.audit-timeline__day {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.audit-timeline__clock {
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.audit-timeline__body {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.audit-timeline__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.45rem 0.75rem;
+}
+
+.audit-timeline__message {
+  margin: 0;
+  flex: 1 1 12rem;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.audit-timeline__who {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+}
+
+.audit-timeline__tone {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.audit-timeline__tone--create {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.audit-timeline__tone--update {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.audit-timeline__tone--delete {
+  background: color-mix(in srgb, var(--danger-soft) 80%, var(--bg-muted));
+  color: var(--danger);
+}
+
+.audit-timeline__tone--export {
+  background: color-mix(in srgb, var(--warning-soft) 70%, var(--bg-muted));
+  color: var(--warning);
+}
+
+.audit-timeline__tone--other {
+  background: var(--bg-muted);
+  color: var(--text-muted);
+}
+
+.audit-timeline__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.audit-timeline__chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-muted) 55%, var(--bg-elevated));
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.audit-timeline__chip--actor {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--bg-elevated));
+  color: var(--text);
+  font-weight: 700;
+}
+
+.audit-timeline__changes {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.2rem 0 0;
+  padding: 0.7rem 0.8rem;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  background: color-mix(in srgb, var(--bg-muted) 50%, var(--bg-elevated));
+}
+
+.audit-timeline__changes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.65rem;
+  min-width: 0;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.audit-timeline__change-label {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.audit-timeline__change-values {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem;
+  min-width: 0;
+  font-weight: 650;
+}
+
+.audit-timeline__change-old {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.audit-timeline__change-arrow {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.audit-timeline__change-new {
+  color: var(--text);
+}
+
+.audit-timeline__details {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.4rem;
+  margin: 0.15rem 0 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  background: color-mix(in srgb, var(--bg-muted) 50%, var(--bg-elevated));
+  min-width: 0;
+}
+
+.audit-timeline__details div {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.audit-timeline__details dt {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.audit-timeline__details dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 520px) {
+  .audit-timeline__item {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+
+  .audit-timeline__time {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+}
