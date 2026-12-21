@@ -34,7 +34,8 @@ The backend applies schema patches when it starts. Check with
 1. Install Docker and create the server folder.
 2. Copy `docker-compose.server.yml` into it as `docker-compose.yml`.
 3. Copy `miscellaneous/.env.example` into it as `.env` and set
-   `POSTGRES_PASSWORD`, `FWMS_LOGIN_PASSWORD` and `FWMS_ADMIN_TOKEN` to long random values (see
+   `POSTGRES_PASSWORD` and `FWMS_ADMIN_TOKEN` to long random values, and
+   `FWMS_LOGIN_PASSWORD` to the sign-in password (see
    [CONFIGURATION.md](./CONFIGURATION.md)). The backend refuses to start with
    weak ones.
 4. `docker compose pull && docker compose up -d`

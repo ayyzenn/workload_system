@@ -17,7 +17,7 @@ python3 -c "import secrets; print(secrets.token_urlsafe(32))"
 | `POSTGRES_PASSWORD` | `fwms` | required, strong | Database password. Common weak values are refused in production. |
 | `POSTGRES_DB` | `fwms` | required | Database name. |
 | `FWMS_LOGIN_USERNAME` | `admin` | optional | Username for the web UI sign-in page. |
-| `FWMS_LOGIN_PASSWORD` | `admin@123` when unset | required, strong | Password for the web UI sign-in page. The backend checks it, so it is not in the JavaScript sent to browsers. At least 8 characters and not a common password, or the server refuses to start. |
+| `FWMS_LOGIN_PASSWORD` | `admin@123` when unset | required | Password for the web UI sign-in page. The backend checks it, so it is not in the JavaScript sent to browsers. Must be set on the server, at least 8 characters, and not a trivial value like `password123` or `admin`, or the server refuses to start. `admin@123` is accepted. |
 | `FWMS_ADMIN_TOKEN` | unset | required, strong | Bearer token for destructive actions: **Settings → Reset all** and **Courses → Delete all**. The UI asks for it each time and never stores it. Unset in development keeps those actions closed. Not the database password. |
 
 `POSTGRES_*` take effect only when the database volume is first created.

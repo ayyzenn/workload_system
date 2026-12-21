@@ -57,12 +57,18 @@ def test_production_has_no_fallback_password() -> None:
 
 @pytest.mark.parametrize(
     "password",
-    ["", "short", DEV_LOGIN_PASSWORD, "password123", "replace-me-with-a-strong-password"],
+    ["", "short", "password123", "replace-me-with-a-strong-password"],
 )
 def test_production_refuses_weak_login_password(password: str) -> None:
     cfg = _settings(APP_ENV="production", FWMS_LOGIN_PASSWORD=password)
     with pytest.raises(RuntimeError, match="FWMS_LOGIN_PASSWORD"):
         assert_production_login_password(cfg)
+
+
+def test_production_accepts_admin_at_123_when_set_explicitly() -> None:
+    cfg = _settings(APP_ENV="production", FWMS_LOGIN_PASSWORD=DEV_LOGIN_PASSWORD)
+    assert_production_login_password(cfg)
+    assert configured_login_password(cfg) == DEV_LOGIN_PASSWORD
 
 
 def test_production_accepts_strong_login_password() -> None:

@@ -114,9 +114,10 @@ def require_admin(request: Request) -> None:
 DEV_LOGIN_PASSWORD = "admin@123"
 MIN_LOGIN_PASSWORD_LENGTH = 8
 
+# admin@123 is deliberately allowed in production: it is the department's
+# chosen sign-in password, set explicitly in the server's .env.
 _INSECURE_LOGIN_PASSWORDS = frozenset(
     {
-        DEV_LOGIN_PASSWORD,
         "admin",
         "admin123",
         "password",
